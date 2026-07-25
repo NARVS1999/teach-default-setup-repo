@@ -22,28 +22,14 @@
         What the learner will be able to do after this lesson.
       </div>
 
-      <!-- ======== Section 1 ======== -->
-      <h2>Heading</h2>
-      <p>Content goes here.</p>
-
-      <!-- ======== Section 2 ======== -->
+      <!-- ======== Content Sections ======== -->
       <h2>Heading</h2>
       <p>Content goes here.</p>
 
       <!-- ======== Quiz ======== -->
       <h2>Quick Quiz</h2>
-
-      <div class="quiz-item">
-        <div class="quiz-question">1. Question text?</div>
-        <div class="quiz-options">
-          <label class="quiz-option"><input type="radio" name="q1" value="a"> Option A</label>
-          <label class="quiz-option"><input type="radio" name="q1" value="b"> Option B</label>
-          <label class="quiz-option"><input type="radio" name="q1" value="c"> Option C</label>
-        </div>
-        <div class="quiz-feedback" id="feedback1"></div>
-      </div>
-
-      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+      <div id="quizContainer"></div>
+      <div id="ankiExportContainer" style="margin-top:1rem;"></div>
 
       <!-- ======== Project ======== -->
       <div class="project">
@@ -65,9 +51,8 @@
 
       <!-- ======== Recommended Resource ======== -->
       <h2>Recommended Resource</h2>
-      <p><em>Palalimin ang iyong pagkaunawa sa lesson na ito:</em></p>
       <ul>
-        <li><strong>Resource Name</strong> — Brief description kung bakit ito kapaki-pakinabang. <a href="https://example.com" target="_blank" rel="noopener">Bisitahin</a></li>
+        <li><strong>Resource Name</strong> — Description. <a href="https://example.com" target="_blank" rel="noopener">Bisitahin</a></li>
       </ul>
 
       <!-- Prev / Next — auto-populated by lesson-nav.js -->
@@ -81,44 +66,39 @@
 <script src="../assets/lessons-data.js"></script>
 <script src="../assets/sidebar.js"></script>
 <script src="../assets/lesson-nav.js"></script>
+<script src="../assets/quiz-widget.js"></script>
 <script>
-  function checkQuiz() {
-    var answers = { q1: 'a' /* update with correct answers */ };
-    for (var key in answers) {
-      var sel = document.querySelector('input[name="' + key + '"]:checked');
-      var fb = document.getElementById('feedback' + key.slice(1));
-      if (!sel) {
-        fb.textContent = 'Please select an answer.';
-        fb.className = 'quiz-feedback incorrect';
-        continue;
-      }
-      if (sel.value === answers[key]) {
-        fb.textContent = '\u2705 Correct! Well done.';
-        fb.className = 'quiz-feedback correct';
-      } else {
-        fb.textContent = '\u274C Incorrect. Review the material and try again.';
-        fb.className = 'quiz-feedback incorrect';
-      }
+(function() {
+  var lessonId = '000X';
+  var questions = [
+    {
+      question: 'Question text?',
+      options: ['Option A', 'Option B', 'Option C'],
+      correct: 'a',
+      answer: 'Explanation of correct answer.'
     }
+  ];
+
+  QuizWidget.register(lessonId, questions);
+  QuizWidget.render('quizContainer', questions);
+
+  var ankiDiv = document.getElementById('ankiExportContainer');
+  var btn = document.createElement('button');
+  btn.className = 'quiz-submit quiz-anki-btn';
+  btn.textContent = 'Export All to Anki CSV';
+  btn.onclick = function() { QuizWidget.exportLesson(lessonId); };
+  ankiDiv.appendChild(btn);
+
+  var themeBtn = document.getElementById('themeToggle');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
   }
-</script>
-<script>
-  (function() {
-    var btn = document.getElementById('themeToggle');
-    if (btn) {
-      btn.addEventListener('click', function() {
-        var html = document.documentElement;
-        var isDark = html.getAttribute('data-theme') === 'dark';
-        if (isDark) {
-          html.removeAttribute('data-theme');
-          localStorage.setItem('theme', 'light');
-        } else {
-          html.setAttribute('data-theme', 'dark');
-          localStorage.setItem('theme', 'dark');
-        }
-      });
-    }
-  })();
+})();
 </script>
 </body>
 </html>
